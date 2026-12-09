@@ -97,6 +97,9 @@ internal object RichTextStateHtmlParser : RichTextStateParser<String> {
 
                 if (isInsidePre) {
                     addedText = addedText.replace("\n", "\u2028")
+                } else {
+                    // An &nbsp; entity the parser did not decode itself (see protectSpaces) is decoded only now.
+                    addedText = addedText.replace('\u00A0', ' ')
                 }
 
                 if (addedText.isEmpty()) return@onText
@@ -458,11 +461,13 @@ internal object RichTextStateHtmlParser : RichTextStateParser<String> {
                 builder.append(">")
 
                 // Append paragraph children
+                val spaces = SpaceContext()
                 richParagraph.children.fastForEach { richSpan ->
                     if (richSpan.text == "\u2028") {
                         builder.append("<$BrElement />")
+                        spaces.afterSpaceOrLineStart = true
                     } else {
-                        builder.append(decodeRichSpanToHtml(richSpan))
+                        builder.append(decodeRichSpanToHtml(richSpan, spaces = spaces))
                     }
                 }
 
@@ -487,7 +492,11 @@ internal object RichTextStateHtmlParser : RichTextStateParser<String> {
     }
 
     @OptIn(ExperimentalRichTextApi::class)
-    private fun decodeRichSpanToHtml(richSpan: RichSpan, parentFormattingTags: List<String> = emptyList()): String {
+    private fun decodeRichSpanToHtml(
+        richSpan: RichSpan,
+        parentFormattingTags: List<String> = emptyList(),
+        spaces: SpaceContext = SpaceContext(),
+    ): String {
         val stringBuilder = StringBuilder()
 
         // Check if span is empty
@@ -522,9 +531,16 @@ internal object RichTextStateHtmlParser : RichTextStateParser<String> {
             stringBuilder.append("<$it>")
         }
 
+        // An image or inline object is drawn between the spaces around it, so a space after it is not a repeat.
+        if (richSpan.richSpanStyle is RichSpanStyle.Image ||
+            richSpan.richSpanStyle is com.mohamedrejeb.richeditor.model.InlineContentSpanStyle
+        ) {
+            spaces.afterSpaceOrLineStart = false
+        }
+
         // Append text
         stringBuilder.append(
-            richSpan.text.escapeHtmlEntities().replace("\u2028", "<br />")
+            richSpan.text.escapeHtmlEntities().protectSpaces(spaces).replace("\u2028", "<br />")
         )
 
         // Append children
@@ -533,6 +549,7 @@ internal object RichTextStateHtmlParser : RichTextStateParser<String> {
                 decodeRichSpanToHtml(
                     richSpan = child,
                     parentFormattingTags = parentFormattingTags + htmlTags,
+                    spaces = spaces,
                 )
             )
         }
@@ -780,4 +797,22 @@ private fun String.escapeHtmlEntities(): String {
                .replace(">", "&gt;")
                .replace("\"", "&quot;")
                .replace("'", "&#39;")
+}
+
+/** Whether the last character written in the current paragraph was a space or a line start. */
+private class SpaceContext(var afterSpaceOrLineStart: Boolean = true)
+
+/**
+ * HTML collapses a run of spaces into one and drops spaces at the start of a line, but these spaces were
+ * typed on purpose. A space that follows another space or starts a line is written as &nbsp;, so the text
+ * reads back exactly; single spaces between words stay plain.
+ */
+private fun String.protectSpaces(context: SpaceContext): String {
+    if (isEmpty()) return this
+    val out = StringBuilder(length)
+    for (char in this) {
+        if (char == ' ' && context.afterSpaceOrLineStart) out.append("&nbsp;") else out.append(char)
+        context.afterSpaceOrLineStart = char == ' ' || char == '\u2028' || char == '\n'
+    }
+    return out.toString()
 }

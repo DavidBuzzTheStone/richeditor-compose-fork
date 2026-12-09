@@ -3,12 +3,15 @@ package com.mohamedrejeb.richeditor.parser.html
 /**
  * Removes extra spaces from the given input. Because in HTML, extra spaces are ignored as well as new lines.
  *
+ * Non-breaking spaces are not collapsed: the writer uses them to protect spaces that were typed on purpose
+ * (double, leading and trailing ones). They become normal spaces only after collapsing, because they were
+ * typed as normal spaces.
+ *
  * @param input the input to remove extra spaces from.
  * @return the input without extra spaces.
  */
 internal fun removeHtmlTextExtraSpaces(input: String, trimStart: Boolean = false): String {
     return input
-        .replace(' ', ' ')
         .replace('\n', ' ')
         .replace("\\s+".toRegex(), " ")
         .let {
@@ -17,6 +20,7 @@ internal fun removeHtmlTextExtraSpaces(input: String, trimStart: Boolean = false
             else
                 it
         }
+        .replace('\u00A0', ' ')
 }
 
 /**
