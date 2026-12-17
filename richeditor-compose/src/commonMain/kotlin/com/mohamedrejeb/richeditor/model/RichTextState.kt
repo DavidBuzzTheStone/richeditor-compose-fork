@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
@@ -3406,22 +3407,34 @@ public class RichTextState internal constructor(
         }
     }
 
+    /**
+     * Called from the text's measure pass. Nothing here may be read-observed: the measure would
+     * then depend on [textLayoutResult], which this very call writes. Inside a window that measures
+     * its content at two widths on every traversal (an Android `Dialog` with the platform default
+     * width tries the preferred dialog width, then the full width), each pass writes a different
+     * result, invalidates the measure and requests the next traversal: a re-layout every frame
+     * while the dialog is open, and a hang under Robolectric's paused looper.
+     */
     internal fun onTextLayout(
         textLayoutResult: TextLayoutResult,
         density: Density,
     ) {
-        this.textLayoutResult = textLayoutResult
-        adjustRichParagraphLayout(
-            density = density,
-        )
+        Snapshot.withoutReadObservation {
+            this.textLayoutResult = textLayoutResult
+            adjustRichParagraphLayout(
+                textLayoutResult = textLayoutResult,
+                density = density,
+            )
+        }
     }
 
     private fun adjustRichParagraphLayout(
+        textLayoutResult: TextLayoutResult,
         density: Density,
     ) {
         var isParagraphUpdated = false
 
-        textLayoutResult?.let { textLayoutResult ->
+        textLayoutResult.let { textLayoutResult ->
             val offsetLimit =
                 if (
                     textLayoutResult.multiParagraph.didExceedMaxLines &&

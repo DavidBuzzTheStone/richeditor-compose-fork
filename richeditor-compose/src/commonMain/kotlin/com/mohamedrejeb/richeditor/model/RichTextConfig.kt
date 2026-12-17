@@ -12,30 +12,35 @@ public class RichTextConfig internal constructor(
 ) {
     public var linkColor: Color = Color.Blue
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
 
     public var linkTextDecoration: TextDecoration = TextDecoration.Underline
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
 
     public var codeSpanColor: Color = Color.Unspecified
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
 
     public var codeSpanBackgroundColor: Color = Color.Transparent
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
 
     public var codeSpanStrokeColor: Color = Color.LightGray
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
@@ -45,6 +50,7 @@ public class RichTextConfig internal constructor(
      */
     public var orderedListIndent: Int = DefaultListIndent
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
@@ -54,6 +60,7 @@ public class RichTextConfig internal constructor(
      */
     public var unorderedListIndent: Int = DefaultListIndent
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
@@ -90,12 +97,14 @@ public class RichTextConfig internal constructor(
      */
     public var unorderedListStyleType: UnorderedListStyleType = DefaultUnorderedListStyleType
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
 
     public var orderedListStyleType: OrderedListStyleType = DefaultOrderedListStyleType
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
@@ -105,6 +114,7 @@ public class RichTextConfig internal constructor(
      */
     public var orderedListLineHeight: TextUnit = DefaultListLineHeight
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
@@ -114,6 +124,7 @@ public class RichTextConfig internal constructor(
      */
     public var unorderedListLineHeight: TextUnit = DefaultListLineHeight
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
@@ -141,6 +152,7 @@ public class RichTextConfig internal constructor(
      */
     public var orderedListLineHeightStyle: LineHeightStyle? = DefaultListLineHeightStyle
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
@@ -150,6 +162,7 @@ public class RichTextConfig internal constructor(
      */
     public var unorderedListLineHeightStyle: LineHeightStyle? = DefaultListLineHeightStyle
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
@@ -177,6 +190,7 @@ public class RichTextConfig internal constructor(
      */
     public var listItemSpacing: TextUnit = DefaultListItemSpacing
         set(value) {
+            if (field == value) return
             field = value
             updateText()
         }
