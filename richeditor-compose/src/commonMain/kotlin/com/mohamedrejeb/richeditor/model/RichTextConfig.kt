@@ -1,6 +1,7 @@
 package com.mohamedrejeb.richeditor.model
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
@@ -39,6 +40,49 @@ public class RichTextConfig internal constructor(
         }
 
     public var codeSpanStrokeColor: Color = Color.LightGray
+        set(value) {
+            if (field == value) return
+            field = value
+            updateText()
+        }
+
+    /** Font of inline code. `null` keeps the surrounding text's font. */
+    public var codeSpanFontFamily: FontFamily? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            updateText()
+        }
+
+    /** Size of inline code, usually in `em` so it follows the surrounding text. Unspecified keeps its size. */
+    public var codeSpanFontSize: TextUnit = TextUnit.Unspecified
+        set(value) {
+            if (field == value) return
+            field = value
+            updateText()
+        }
+
+    /** CSS-style font features of inline code, for example `"calt" 0` to keep `--` as two dashes. */
+    public var codeSpanFontFeatureSettings: String? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            updateText()
+        }
+
+    /**
+     * `true` fits the box behind inline code to the code text instead of the whole line height, so boxes on
+     * neighbouring lines do not touch when the line spacing is generous.
+     */
+    public var codeSpanFitBoxToText: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            updateText()
+        }
+
+    /** Corner radius of the box behind inline code. Unspecified keeps the span's own radius. */
+    public var codeSpanCornerRadius: TextUnit = TextUnit.Unspecified
         set(value) {
             if (field == value) return
             field = value

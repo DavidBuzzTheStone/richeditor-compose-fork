@@ -253,6 +253,7 @@ public fun BasicRichTextEditor(
         }
     }
 
+    state.config.applyCodeSpanStyle(LocalCodeSpanStyle.current)
     val symbolFont = LocalSymbolFontFamily.current
     val symbolFontTransformation = remember(state.visualTransformation, symbolFont) {
         state.visualTransformation.withSymbolFont(symbolFont)

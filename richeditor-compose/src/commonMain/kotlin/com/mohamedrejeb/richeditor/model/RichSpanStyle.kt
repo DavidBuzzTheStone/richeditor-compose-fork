@@ -100,6 +100,9 @@ public interface RichSpanStyle {
         override val spanStyle: (RichTextConfig) -> SpanStyle = {
             SpanStyle(
                 color = it.codeSpanColor,
+                fontFamily = it.codeSpanFontFamily,
+                fontSize = it.codeSpanFontSize,
+                fontFeatureSettings = it.codeSpanFontFeatureSettings,
             )
         }
 
@@ -113,21 +116,35 @@ public interface RichSpanStyle {
             val path = Path()
             val backgroundColor = richTextConfig.codeSpanBackgroundColor
             val strokeColor = richTextConfig.codeSpanStrokeColor
-            val cornerRadius = CornerRadius(cornerRadius.toPx())
+            val configRadius = richTextConfig.codeSpanCornerRadius
+            val cornerRadius = CornerRadius(if (configRadius.isSpecified) configRadius.toPx() else cornerRadius.toPx())
             val boxes = layoutResult.getBoundingBoxes(
                 startOffset = textRange.start,
                 endOffset = textRange.end,
                 flattenForFullParagraphs = true
             )
 
+            val codeFontPx = if (richTextConfig.codeSpanFitBoxToText) codeFontSizePx(layoutResult, richTextConfig) else null
+
             boxes.fastForEachIndexed { index, box ->
+                // The boxes are as tall as the line, line spacing included. Fitted, the box spans the code's
+                // own ascent and descent around the line's baseline, so boxes on neighbouring lines stay apart.
+                var top = box.top
+                var bottom = box.bottom
+                if (codeFontPx != null) {
+                    val baseline = layoutResult.getLineBaseline(
+                        layoutResult.getLineForVerticalPosition((box.top + box.bottom) / 2f)
+                    )
+                    top = maxOf(box.top, baseline - codeFontPx * FittedAscent)
+                    bottom = minOf(box.bottom, baseline + codeFontPx * FittedDescent)
+                }
                 path.addRoundRect(
                     RoundRect(
                         rect = box.copy(
                             left = box.left - padding.horizontal.toPx() + startPadding,
                             right = box.right + padding.horizontal.toPx() + startPadding,
-                            top = box.top - padding.vertical.toPx() + topPadding,
-                            bottom = box.bottom + padding.vertical.toPx() + topPadding,
+                            top = top - padding.vertical.toPx() + topPadding,
+                            bottom = bottom + padding.vertical.toPx() + topPadding,
                         ),
                         topLeft = if (index == 0) cornerRadius else CornerRadius.Zero,
                         bottomLeft = if (index == 0) cornerRadius else CornerRadius.Zero,
@@ -135,18 +152,32 @@ public interface RichSpanStyle {
                         bottomRight = if (index == boxes.lastIndex) cornerRadius else CornerRadius.Zero
                     )
                 )
-                drawPath(
-                    path = path,
-                    color = backgroundColor,
-                    style = Fill
+            }
+            // Drawn once, after every line's box is in the path: drawing inside the loop painted the first
+            // lines again for each later line, so a translucent background got darker on wrapped code.
+            drawPath(
+                path = path,
+                color = backgroundColor,
+                style = Fill
+            )
+            drawPath(
+                path = path,
+                color = strokeColor,
+                style = Stroke(
+                    width = strokeWidth.toPx(),
                 )
-                drawPath(
-                    path = path,
-                    color = strokeColor,
-                    style = Stroke(
-                        width = strokeWidth.toPx(),
-                    )
-                )
+            )
+        }
+
+        /** Size of the code text in px, or `null` when the text's size is not known in sp. */
+        private fun DrawScope.codeFontSizePx(layoutResult: TextLayoutResult, config: RichTextConfig): Float? {
+            val textSize = layoutResult.layoutInput.style.fontSize
+            val codeSize = config.codeSpanFontSize
+            return when {
+                codeSize.isSp -> codeSize.toPx()
+                !textSize.isSp -> null
+                codeSize.isEm -> textSize.toPx() * codeSize.value
+                else -> textSize.toPx()
             }
         }
 
@@ -358,3 +389,7 @@ public interface RichSpanStyle {
         internal val DefaultSpanStyle = SpanStyle()
     }
 }
+
+/** Share of the code's font size above and below the baseline that a fitted code box covers. */
+private const val FittedAscent = 0.95f
+private const val FittedDescent = 0.32f

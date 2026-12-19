@@ -53,6 +53,7 @@ public fun BasicRichText(
         mutableStateOf(PointerIcon.Default)
     }
 
+    state.config.applyCodeSpanStyle(LocalCodeSpanStyle.current)
     val symbolFont = LocalSymbolFontFamily.current
     val text = remember(
         state.visualTransformation,

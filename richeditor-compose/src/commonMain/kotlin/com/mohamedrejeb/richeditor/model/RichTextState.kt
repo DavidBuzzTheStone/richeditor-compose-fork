@@ -3828,6 +3828,11 @@ public class RichTextState internal constructor(
         richTextState.config.codeSpanColor = config.codeSpanColor
         richTextState.config.codeSpanBackgroundColor = config.codeSpanBackgroundColor
         richTextState.config.codeSpanStrokeColor = config.codeSpanStrokeColor
+        richTextState.config.codeSpanFontFamily = config.codeSpanFontFamily
+        richTextState.config.codeSpanFontSize = config.codeSpanFontSize
+        richTextState.config.codeSpanFontFeatureSettings = config.codeSpanFontFeatureSettings
+        richTextState.config.codeSpanCornerRadius = config.codeSpanCornerRadius
+        richTextState.config.codeSpanFitBoxToText = config.codeSpanFitBoxToText
         richTextState.config.listIndent = config.listIndent
         richTextState.config.orderedListIndent = config.orderedListIndent
         richTextState.config.unorderedListIndent = config.unorderedListIndent

@@ -32,6 +32,8 @@ import com.mohamedrejeb.richeditor.model.ImageLoader
 import com.mohamedrejeb.richeditor.model.LocalImageLoader
 import com.mohamedrejeb.richeditor.model.RichTextState
 import com.mohamedrejeb.richeditor.ui.LocalSymbolFontFamily
+import com.mohamedrejeb.richeditor.ui.LocalCodeSpanStyle
+import com.mohamedrejeb.richeditor.ui.applyCodeSpanStyle
 import com.mohamedrejeb.richeditor.ui.drawRichSpanStyle
 import com.mohamedrejeb.richeditor.ui.withSymbolFont
 
@@ -72,6 +74,7 @@ public fun MathRichText(
 
     var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
 
+    state.config.applyCodeSpanStyle(LocalCodeSpanStyle.current)
     val symbolFont = LocalSymbolFontFamily.current
     val text = remember(
         state.visualTransformation,
